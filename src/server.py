@@ -18,8 +18,21 @@ from admin_console import register_routes
 
 initialize_state()
 
-mcp = MCPServer(
-    "LKH MCP",
+def create_server(**kwargs):
+    if os.getenv("LKH_DIET_ENABLED") == "1":
+        from diet_config import DietConfig
+        from diet_tools import DietMCPServer
+        try:
+            config = DietConfig.from_env()
+        except ValueError:
+            import logging
+            logging.getLogger(__name__).error("Diet tools disabled: invalid operator configuration")
+        else:
+            return DietMCPServer("LKH MCP", diet_config=config, **kwargs)
+    return MCPServer("LKH MCP", **kwargs)
+
+
+mcp = create_server(
     instructions=("Oracle SELECT-only, UI UX guidance, scoped Graphify queries, and allowlisted Git tools. "
                   "Privileged operations require local opt-in. For every Oracle request, use the "
                   "connection name explicitly selected by the user. If none is specified in context, "

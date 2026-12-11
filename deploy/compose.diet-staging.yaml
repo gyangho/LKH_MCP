@@ -1,0 +1,26 @@
+services:
+  mcp:
+    build:
+      context: ${DIET_STAGING_CONTEXT:?Run deploy/test_diet_compose.py to build from a source-only directory}
+      dockerfile: deploy/Dockerfile.diet-staging
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      MCP_HOST: 127.0.0.1
+      MCP_PORT: "8000"
+      MCP_DB_PATH: /tmp/management/mcp.sqlite3
+      LKH_DIET_ENABLED: "1"
+      LKH_DIET_CONFIG: /tmp/identity/config.json
+    tmpfs:
+      - /tmp:mode=1777
+    volumes:
+      - diet:/var/lib/diet
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1',8000), 2).close()"]
+      interval: 1s
+      timeout: 3s
+      retries: 35
+volumes:
+  diet: {}
