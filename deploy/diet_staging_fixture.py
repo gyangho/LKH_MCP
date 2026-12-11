@@ -25,6 +25,8 @@ DAY = "2030-05-12"
 
 def serve():
     os.umask(0o077)
+    # Docker creates this new, fixture-only named volume with its default mode.
+    DATABASE.parent.chmod(0o700)
     IDENTITY.mkdir(mode=0o700, exist_ok=True)
     Path("/tmp/management").mkdir(mode=0o700, exist_ok=True)
     key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
